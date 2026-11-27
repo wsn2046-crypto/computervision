@@ -379,7 +379,7 @@ def _new_extract_runner(
     config: dict, eval_rm: str, target_pools: Optional[Sequence[str]],
 ) -> Tuple[torch.device, MultiPoolResNet18, dict]:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    bb_avg, _ = build_backbone(config.get("model", "resnet18"), pool_mode="avg", fuse_conv_bn=True)
+    bb_avg, _ = build_backbone(config.get("model", "resnet18"), pool_mode="avg", fuse_conv_bn=(device.type == "cuda"))
     mp_bb = MultiPoolResNet18(bb_avg, target_pools=target_pools).to(device)
     if device.type == "cpu":
         mp_bb = mp_bb.to(memory_format=torch.channels_last)
